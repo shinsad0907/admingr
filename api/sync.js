@@ -9,6 +9,7 @@ let memoryFallback = {
   ai_schedule: { next_check_minutes: 20, scroll_strategy: 'normal', reason: 'Chưa có dữ liệu đồng bộ.' },
   posts: [],
   ledger: [],
+  history: [],
 };
 
 async function redisGet() {
@@ -75,6 +76,7 @@ export default async function handler(req, res) {
         ai_schedule: body.ai_schedule || {},
         posts: Array.isArray(body.posts) ? body.posts : [],
         ledger: Array.isArray(body.ledger) ? body.ledger : [],
+        history: Array.isArray(body.history) ? body.history : [],
       };
       const persisted = await redisSet(payload);
       return res.status(200).json({ ok: true, persisted, count: payload.posts.length });

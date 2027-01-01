@@ -202,6 +202,7 @@
         <div class="tabs">
           <button class="tab-btn active" onclick="switchTab('board', this)">Bảng Duyệt Bài</button>
           <button class="tab-btn" onclick="switchTab('ledger', this)">Sổ Thu Phí &amp; Ghi Chú</button>
+          <button class="tab-btn" onclick="switchTab('history', this)">Lịch Sử Đã Xử Lý</button>
         </div>
       </div>
     </div>
@@ -225,16 +226,13 @@
         <select id="group-sel" class="input" onchange="render()"><option value="all">Tất cả nhóm</option></select>
         <input id="search-box" class="input" style="flex:1;min-width:190px" placeholder="Tìm người đăng, nội dung, ghi chú..." oninput="render()" />
         <div class="view-toggle">
-          <button class="vt-btn active" onclick="setViewMode('cards', this)">Thẻ Facebook</button>
-          <button class="vt-btn" onclick="setViewMode('table', this)">Bảng TreeView</button>
+          <button class="vt-btn active" onclick="setViewMode('table', this)">Bảng TreeView</button>
+          <button class="vt-btn" onclick="setViewMode('cards', this)">Thẻ Facebook</button>
         </div>
       </div>
 
-      <!-- Chế độ 1: Thẻ Facebook đẹp có đủ Duyệt / Từ chối / Note trực tiếp -->
-      <div id="cards-view" class="feed-grid"></div>
-
-      <!-- Chế độ 2: Bảng TreeView + Khung Chi Tiết -->
-      <div id="table-view" style="display:none">
+      <!-- Chế độ 1 (Mặc định): Bảng TreeView — bấm vào 1 dòng mới hiện khung chi tiết rõ ràng -->
+      <div id="table-view" style="display:block">
       <div class="table-box">
         <table>
           <thead>
@@ -251,8 +249,8 @@
         </table>
       </div>
 
-      <!-- Khung Chi Tiết Facebook Card + Nút Duyệt / Từ chối -->
-      <div class="detail-grid" id="detail-panel">
+      <!-- Khung Chi Tiết Facebook Card (chỉ hiện rõ khi bạn click vào 1 dòng trong bảng TreeView) -->
+      <div class="detail-grid" id="detail-panel" style="display:none">
         <div>
           <div class="fb-head">
             <div class="fb-author-wrap">
@@ -298,6 +296,9 @@
         </div>
       </div>
       </div>
+
+      <!-- Chế độ 2: Thẻ Facebook -->
+      <div id="cards-view" class="feed-grid" style="display:none"></div>
     </section>
 
     <!-- TAB 2: SỔ THU PHÍ & GHI CHÚ -->
@@ -318,15 +319,34 @@
         </table>
       </div>
     </section>
+    <!-- TAB 3: LỊCH SỬ ĐÃ DUYỆT / TỪ CHỐI -->
+    <section id="panel-history" class="panel">
+      <div class="table-box" style="max-height:none">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Kết quả</th>
+              <th>Nhóm</th>
+              <th>Người đăng</th>
+              <th>Tóm tắt bài viết</th>
+              <th>Ghi chú</th>
+              <th>Liên kết</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    let state = { summary: {}, posts: [], ledger: [] };
+    let state = { summary: {}, posts: [], ledger: [], history: [] };
     let filter = 'all';
     let selectedId = null;
-    let viewMode = 'cards';
+    let viewMode = 'table';
 
     function setViewMode(mode, btn) {
       viewMode = mode;
@@ -406,7 +426,12 @@
       selectedId = id;
       renderTableSelection();
       const p = getSelectedPost();
-      if (!p) return;
+      const detPanel = document.getElementById('detail-panel');
+      if (!p) {
+        detPanel.style.display = 'none';
+        return;
+      }
+      detPanel.style.display = 'grid';
 
       const avSlot = document.getElementById('det-avatar-slot');
       const avSrc = p.avatar_b64 ? `data:image/jpeg;base64,${p.avatar_b64}` : (p.author_avatar || '');
@@ -604,9 +629,35 @@
             <td>${esc(p.note || '')}</td>
           </tr>`;
         }).join('');
-        if (!selectedId || !filtered.some(p => p.id === selectedId)) {
-          selectPost(filtered[0].id);
+        if (selectedId && filtered.some(p => p.id === selectedId)) {
+          selectPost(selectedId);
+        } else {
+          selectedId = null;
+          document.getElementById('detail-panel').style.display = 'none';
         }
+      }
+
+      const historyList = state.history || [];
+      const hbody = document.getElementById('history-body');
+      if (!historyList.length) {
+        hbody.innerHTML = '<tr><td colspan="7" class="empty">Chưa có bài viết nào được duyệt hoặc từ chối.</td></tr>';
+      } else {
+        hbody.innerHTML = historyList.map(p => {
+          const isOk = (p.fee_status || '').includes('duyệt');
+          const cls = isOk ? 'b-approve' : 'b-reject';
+          return `<tr>
+            <td>${esc(p.handled_at || '')}</td>
+            <td><span class="badge ${cls}">${esc(p.fee_status || 'Đã xử lý')}</span></td>
+            <td>${esc(p.group_name)}</td>
+            <td><strong>${esc(p.author)}</strong></td>
+            <td>${esc(p.summary)}</td>
+            <td>${esc(p.note || '')}</td>
+            <td>
+              ${p.author_url ? `<a class="btn btn-fb" href="${esc(p.author_url)}" target="_blank">FB</a>` : ''}
+              <a class="btn btn-gray" href="${esc(p.post_url || p.group_url)}" target="_blank">Bài</a>
+            </td>
+          </tr>`;
+        }).join('');
       }
 
       const ledger = state.ledger || [];

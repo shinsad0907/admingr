@@ -632,6 +632,9 @@
     }
 
     async function load() {
+      // Không vẽ lại giao diện khi người dùng đang gõ Note hoặc đang chọn Trạng thái
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
       try {
         const res = await fetch('/api/sync');
         if (!res.ok) return;

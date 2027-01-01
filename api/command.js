@@ -1,6 +1,7 @@
 // Vercel Serverless API: hàng đợi lệnh từ Web (Phê duyệt / Từ chối / Lưu Ghi chú) gửi về phần mềm PyQt5.
 
 const CMD_KEY = 'groupmod:commands:v1';
+const STORE_KEY = 'groupmod:latest:v1';
 let memoryQueue = [];
 
 function redisCfg() {
@@ -36,6 +37,59 @@ async function saveQueue(list) {
     body: JSON.stringify(list),
   });
   return res.ok;
+}
+
+async function updateLatestPostNote(postId, feeStatus, note) {
+  const cfg = redisCfg();
+  if (!cfg || !postId) return;
+  try {
+    const r = await fetch(`${cfg.url}/get/${encodeURIComponent(STORE_KEY)}`, {
+      headers: { Authorization: `Bearer ${cfg.token}` },
+    });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d || !d.result) return;
+    let store = d.result;
+    while (typeof store === 'string') store = JSON.parse(store);
+    if (!store || typeof store !== 'object') return;
+
+    let touchedPost = null;
+    for (const p of store.posts || []) {
+      if (p.id === postId) {
+        p.fee_status = feeStatus;
+        p.note = note;
+        touchedPost = p;
+      }
+    }
+    store.ledger = Array.isArray(store.ledger) ? store.ledger : [];
+    const idx = store.ledger.findIndex((x) => x.id === postId);
+    if (idx >= 0) {
+      store.ledger[idx].fee_status = feeStatus;
+      store.ledger[idx].note = note;
+    } else if (touchedPost && (touchedPost.decision === 'fee' || (note || '').trim())) {
+      store.ledger.push({
+        id: touchedPost.id,
+        group_name: touchedPost.group_name,
+        group_url: touchedPost.group_url,
+        author: touchedPost.author,
+        author_url: touchedPost.author_url,
+        post_url: touchedPost.post_url,
+        decision: touchedPost.decision,
+        fee_status: feeStatus,
+        note,
+      });
+    }
+    store.updated_at = Date.now();
+
+    await fetch(`${cfg.url}/set/${encodeURIComponent(STORE_KEY)}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        'Content-Type': 'text/plain; charset=utf-8',
+      },
+      body: JSON.stringify(store),
+    });
+  } catch {}
 }
 
 export default async function handler(req, res) {
@@ -83,6 +137,10 @@ export default async function handler(req, res) {
         note: body.note || '',
       });
       await saveQueue(list.slice(-30));
+      // Nếu là lưu Note/Trạng thái: cập nhật NGAY LẬP TỨC vào Redis hiển thị web để F5 không bị mất!
+      if (body.type === 'note' && body.post_id) {
+        await updateLatestPostNote(body.post_id, body.fee_status || '', body.note || '');
+      }
       return res.status(200).json({ ok: true, queued: list.length });
     } catch (err) {
       return res.status(400).json({ error: String(err) });

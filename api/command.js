@@ -92,6 +92,34 @@ async function updateLatestPostNote(postId, feeStatus, note) {
   } catch {}
 }
 
+async function clearBoardInRedis() {
+  const cfg = redisCfg();
+  if (!cfg) return;
+  try {
+    const r = await fetch(`${cfg.url}/get/${encodeURIComponent(STORE_KEY)}`, {
+      headers: { Authorization: `Bearer ${cfg.token}` },
+    });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d || !d.result) return;
+    let store = d.result;
+    while (typeof store === 'string') store = JSON.parse(store);
+    if (!store || typeof store !== 'object') return;
+    store.posts = [];
+    store.old_posts = [];
+    store.summary = { total: 0, approve: 0, fee: 0, reject: 0 };
+    store.updated_at = Date.now();
+    await fetch(`${cfg.url}/set/${encodeURIComponent(STORE_KEY)}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        'Content-Type': 'text/plain; charset=utf-8',
+      },
+      body: JSON.stringify(store),
+    });
+  } catch {}
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -137,9 +165,10 @@ export default async function handler(req, res) {
         note: body.note || '',
       });
       await saveQueue(list.slice(-30));
-      // Nếu là lưu Note/Trạng thái: cập nhật NGAY LẬP TỨC vào Redis hiển thị web để F5 không bị mất!
       if (body.type === 'note' && body.post_id) {
         await updateLatestPostNote(body.post_id, body.fee_status || '', body.note || '');
+      } else if (body.type === 'clear_board') {
+        await clearBoardInRedis();
       }
       return res.status(200).json({ ok: true, queued: list.length });
     } catch (err) {

@@ -8,6 +8,7 @@ let memoryFallback = {
   summary: { total: 0, approve: 0, fee: 0, reject: 0 },
   ai_schedule: { next_check_minutes: 20, scroll_strategy: 'normal', reason: 'Chưa có dữ liệu đồng bộ.' },
   posts: [],
+  old_posts: [],
   ledger: [],
   history: [],
 };
@@ -75,6 +76,7 @@ export default async function handler(req, res) {
         summary: body.summary || { total: 0, approve: 0, fee: 0, reject: 0 },
         ai_schedule: body.ai_schedule || {},
         posts: Array.isArray(body.posts) ? body.posts : [],
+        old_posts: Array.isArray(body.old_posts) ? body.old_posts : [],
         ledger: Array.isArray(body.ledger) ? body.ledger : [],
         history: Array.isArray(body.history) ? body.history : [],
       };

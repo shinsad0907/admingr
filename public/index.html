@@ -203,7 +203,7 @@
 
       /* Bottom Tab Bar chuẩn app điện thoại */
       .mobile-nav {
-        display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
         background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
         border-top: 1px solid var(--border);
@@ -273,11 +273,14 @@
         </div>
       </div>
       <div class="top-right">
+        <button class="btn btn-primary" onclick="scanNowWeb()">Quét lại ngay</button>
+        <button class="btn btn-gray" onclick="clearBoardWeb()">Xóa bảng</button>
         <button class="btn btn-gray" onclick="setSecretKey()" id="btn-secret">Mã điều khiển</button>
         <div class="tabs">
           <button class="tab-btn active" onclick="switchTab('board', this)">Bảng Duyệt Bài</button>
-          <button class="tab-btn" onclick="switchTab('ledger', this)">Sổ Thu Phí &amp; Ghi Chú</button>
-          <button class="tab-btn" onclick="switchTab('history', this)">Lịch Sử Đã Xử Lý</button>
+          <button class="tab-btn" onclick="switchTab('old', this)">Bài cũ</button>
+          <button class="tab-btn" onclick="switchTab('ledger', this)">Sổ Thu Phí</button>
+          <button class="tab-btn" onclick="switchTab('history', this)">Lịch Sử</button>
         </div>
       </div>
     </div>
@@ -377,6 +380,25 @@
       <div id="cards-view" class="feed-grid" style="display:none"></div>
     </section>
 
+    <!-- TAB BÀI CŨ (các bài từ phiên trước khi tắt/mở lại phần mềm) -->
+    <section id="panel-old" class="panel">
+      <div class="table-box" style="max-height:none">
+        <table>
+          <thead>
+            <tr>
+              <th>Phân loại</th>
+              <th>Nhóm</th>
+              <th>Người đăng</th>
+              <th>Tóm tắt bài viết</th>
+              <th>Ghi chú</th>
+              <th>Liên kết</th>
+            </tr>
+          </thead>
+          <tbody id="old-body"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- TAB 2: SỔ THU PHÍ & GHI CHÚ -->
     <section id="panel-ledger" class="panel">
       <div class="table-box" style="max-height:none">
@@ -421,12 +443,37 @@
   <!-- Thanh điều hướng đáy cho điện thoại -->
   <nav class="mobile-nav">
     <button class="m-tab active" data-tab="board" onclick="switchTab('board', this)">Duyệt bài</button>
-    <button class="m-tab" data-tab="ledger" onclick="switchTab('ledger', this)">Thu phí &amp; Note</button>
+    <button class="m-tab" data-tab="old" onclick="switchTab('old', this)">Bài cũ</button>
+    <button class="m-tab" data-tab="ledger" onclick="switchTab('ledger', this)">Thu phí</button>
     <button class="m-tab" data-tab="history" onclick="switchTab('history', this)">Lịch sử</button>
   </nav>
 
   <script>
-    let state = { summary: {}, posts: [], ledger: [], history: [] };
+    let state = { summary: {}, posts: [], old_posts: [], ledger: [], history: [] };
+
+    async function scanNowWeb() {
+      try {
+        await postCommand({ type: 'scan_now' });
+        toast('Đã gửi lệnh QUÉT LẠI NGAY về phần mềm trên máy tính!');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    }
+
+    async function clearBoardWeb() {
+      if (!confirm('Xóa sạch Bảng Duyệt Bài & mục Bài cũ trên Web và phần mềm? (Sổ Thu Phí & Lịch Sử vẫn giữ nguyên)')) return;
+      try {
+        await postCommand({ type: 'clear_board' });
+        state.posts = [];
+        state.old_posts = [];
+        state.summary = { total: 0, approve: 0, fee: 0, reject: 0 };
+        selectedId = null;
+        render();
+        toast('Đã xóa sạch Bảng Duyệt Bài & Bài cũ!');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    }
     let filter = 'all';
     let selectedId = null;
     let viewMode = 'table';
@@ -730,6 +777,27 @@
           selectedId = null;
           document.getElementById('detail-panel').style.display = 'none';
         }
+      }
+
+      const oldList = state.old_posts || [];
+      const obody = document.getElementById('old-body');
+      if (!oldList.length) {
+        obody.innerHTML = '<tr><td colspan="6" class="empty">Không có bài cũ nào (sau khi quét lại, bài còn tồn tại sẽ tự chuyển sang Bảng Duyệt Bài, bài không còn sẽ tự xóa).</td></tr>';
+      } else {
+        obody.innerHTML = oldList.map(p => {
+          const [bl, bc] = badgeInfo[p.decision] || badgeInfo.approve;
+          return `<tr>
+            <td><span class="badge ${bc}">${bl}</span></td>
+            <td>${esc(p.group_name)}</td>
+            <td><strong>${esc(p.author)}</strong></td>
+            <td>${esc(p.summary)}</td>
+            <td>${esc(p.note || '')}</td>
+            <td>
+              ${p.author_url ? `<a class="btn btn-fb" href="${esc(p.author_url)}" target="_blank">FB</a>` : ''}
+              <a class="btn btn-gray" href="${esc(p.post_url || p.group_url)}" target="_blank">Bài</a>
+            </td>
+          </tr>`;
+        }).join('');
       }
 
       const historyList = state.history || [];

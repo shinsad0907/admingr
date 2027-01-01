@@ -21,7 +21,11 @@ async function redisGet() {
   if (!res.ok) return memoryFallback;
   const data = await res.json();
   if (!data || !data.result) return memoryFallback;
-  return typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
+  let val = data.result;
+  while (typeof val === 'string') {
+    val = JSON.parse(val);
+  }
+  return val;
 }
 
 async function redisSet(payload) {
@@ -33,9 +37,9 @@ async function redisSet(payload) {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
+      'Content-Type': 'text/plain; charset=utf-8',
     },
-    body: JSON.stringify(JSON.stringify(payload)),
+    body: JSON.stringify(payload),
   });
   return res.ok;
 }

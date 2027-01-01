@@ -181,10 +181,85 @@
     .toast {
       position: fixed; right: 20px; bottom: 20px; background: #0f172a; color: #fff;
       padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 500;
-      opacity: 0; pointer-events: none; transition: .25s; z-index: 99;
+      opacity: 0; pointer-events: none; transition: .25s; z-index: 120;
     }
     .toast.show { opacity: 1; }
-    @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } .detail-grid { grid-template-columns: 1fr; } }
+
+    /* Thanh tab cố định dưới đáy cho điện thoại (ẩn trên máy tính) */
+    .mobile-nav { display: none; }
+    .mobile-back-btn { display: none; }
+
+    @media (max-width: 900px) {
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      body { padding-bottom: 76px; }
+      .topbar-inner { padding: 10px 14px; }
+      .topbar .tabs { display: none; }
+      .brand h1 { font-size: 16px; }
+      .wrap { padding: 12px 12px 24px; }
+
+      /* Bottom Tab Bar chuẩn app điện thoại */
+      .mobile-nav {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+        background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border);
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 16px rgba(15,23,42,0.06);
+      }
+      .m-tab {
+        border: none; background: transparent; font-family: inherit;
+        font-size: 12px; font-weight: 600; color: var(--muted);
+        padding: 8px 4px; border-radius: 12px; cursor: pointer;
+      }
+      .m-tab.active { background: var(--fb-bg); color: var(--fb); font-weight: 700; }
+
+      .stat { padding: 12px 14px; border-radius: 14px; }
+      .stat-num { font-size: 22px; }
+
+      .toolbar { padding: 10px; gap: 8px; }
+      .toolbar .pill { padding: 7px 12px; font-size: 12.5px; }
+      .toolbar .input, .toolbar select { width: 100%; font-size: 16px; }
+      .view-toggle { width: 100%; justify-content: stretch; }
+      .vt-btn { flex: 1; padding: 8px; font-size: 12.5px; }
+
+      /* Bảng TreeView trên điện thoại biến thành danh sách dòng gọn, không cần kéo ngang */
+      .table-box { max-height: none; border-radius: 14px; }
+      table, thead, tbody, tr, td { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr {
+        padding: 12px 14px; border-bottom: 1px solid #eef0f4;
+        display: flex; flex-direction: column; gap: 5px;
+      }
+      td { padding: 0; border: none; font-size: 13.5px; }
+      td:empty { display: none; }
+
+      /* Khung Chi Tiết trên điện thoại mở dạng trang trượt toàn màn hình dễ bấm */
+      .detail-grid.mobile-open {
+        position: fixed; inset: 0; z-index: 80;
+        border-radius: 0; border: none; padding: 14px 14px 90px;
+        overflow-y: auto; background: var(--bg);
+        display: flex !important; flex-direction: column; gap: 12px;
+      }
+      .detail-grid.mobile-open > div {
+        background: var(--surface); border-radius: 16px; padding: 14px;
+        border: 1px solid var(--border);
+      }
+      .mobile-back-btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: #0f172a; color: #fff; border: none; border-radius: 12px;
+        padding: 10px 14px; font-family: inherit; font-size: 13.5px; font-weight: 600;
+        align-self: flex-start;
+      }
+
+      .feed-grid { grid-template-columns: 1fr; }
+      .btn { min-height: 44px; font-size: 14px; }
+      textarea.note-input, select.input, input.input { font-size: 16px; }
+      .toast { left: 14px; right: 14px; bottom: 78px; text-align: center; }
+    }
   </style>
 </head>
 <body>
@@ -251,6 +326,7 @@
 
       <!-- Khung Chi Tiết Facebook Card (chỉ hiện rõ khi bạn click vào 1 dòng trong bảng TreeView) -->
       <div class="detail-grid" id="detail-panel" style="display:none">
+        <button class="mobile-back-btn" onclick="closeMobileDetail()">← Quay lại danh sách bài</button>
         <div>
           <div class="fb-head">
             <div class="fb-author-wrap">
@@ -342,6 +418,13 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- Thanh điều hướng đáy cho điện thoại -->
+  <nav class="mobile-nav">
+    <button class="m-tab active" data-tab="board" onclick="switchTab('board', this)">Duyệt bài</button>
+    <button class="m-tab" data-tab="ledger" onclick="switchTab('ledger', this)">Thu phí &amp; Note</button>
+    <button class="m-tab" data-tab="history" onclick="switchTab('history', this)">Lịch sử</button>
+  </nav>
+
   <script>
     let state = { summary: {}, posts: [], ledger: [], history: [] };
     let filter = 'all';
@@ -397,10 +480,20 @@
     }
 
     function switchTab(id, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      closeMobileDetail();
+      document.querySelectorAll('.tab-btn, .m-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll(`.m-tab[data-tab="${id}"]`).forEach(b => b.classList.add('active'));
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.getElementById('panel-' + id).classList.add('active');
+    }
+
+    function closeMobileDetail() {
+      const det = document.getElementById('detail-panel');
+      if (det) {
+        det.classList.remove('mobile-open');
+        if (window.innerWidth <= 768) det.style.display = 'none';
+      }
     }
 
     function setFilter(f, btn) {
@@ -429,9 +522,11 @@
       const detPanel = document.getElementById('detail-panel');
       if (!p) {
         detPanel.style.display = 'none';
+        detPanel.classList.remove('mobile-open');
         return;
       }
       detPanel.style.display = 'grid';
+      if (window.innerWidth <= 768) detPanel.classList.add('mobile-open');
 
       const avSlot = document.getElementById('det-avatar-slot');
       const avSrc = p.avatar_b64 ? `data:image/jpeg;base64,${p.avatar_b64}` : (p.author_avatar || '');

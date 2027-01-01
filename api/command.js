@@ -155,8 +155,10 @@ export default async function handler(req, res) {
       list.push({
         id: 'cmd_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
         created_at: Date.now(),
-        type: body.type, // 'approve' | 'decline' | 'note'
+        type: body.type, // 'approve' | 'decline' | 'note' | 'clear_board' | 'scan_now' | 'scan_groups' | 'toggle_auto'
         post_id: body.post_id || '',
+        group_ids: Array.isArray(body.group_ids) ? body.group_ids : [],
+        auto_enabled: body.auto_enabled,
         group_url: body.group_url || '',
         queue: body.queue || 'Bài viết đang chờ',
         author: body.author || '',

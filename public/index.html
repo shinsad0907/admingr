@@ -185,6 +185,61 @@
     }
     .toast.show { opacity: 1; }
 
+    /* Widget Hàng Chờ + Thông báo Scan + Đếm ngược ở góc dưới phải */
+    .live-widget {
+      position: fixed; right: 18px; bottom: 18px; z-index: 70;
+      width: 310px; max-width: calc(100vw - 24px);
+      background: rgba(15, 23, 42, 0.95); color: #f8fafc;
+      border: 1px solid #334155; border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(15,23,42,0.28);
+      backdrop-filter: blur(10px); overflow: hidden; font-size: 12.5px;
+    }
+    .lw-head {
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; cursor: pointer; background: rgba(30, 41, 59, 0.75);
+    }
+    .lw-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 12.5px; }
+    .lw-dot { width: 9px; height: 9px; border-radius: 50%; background: #34d399; flex-shrink: 0; }
+    .lw-dot.busy { background: #fbbf24; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+    .lw-body { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 7px; }
+    .lw-body.collapsed { display: none; }
+    .lw-step { color: #e2e8f0; font-size: 12px; line-height: 1.4; }
+    .lw-timer {
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      padding: 6px 10px; font-size: 12px; color: #93c5fd; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .lw-queue { max-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .lw-qitem {
+      background: rgba(255,255,255,0.06); border-radius: 8px;
+      padding: 5px 8px; font-size: 11.5px; color: #cbd5e1;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .lw-qtag { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 6px; }
+    .qt-scan { background: #1d4ed8; color: #fff; }
+    .qt-approve { background: #059669; color: #fff; }
+    .qt-decline { background: #dc2626; color: #fff; }
+    .qt-clear { background: #475569; color: #fff; }
+
+    /* Modal chọn nhiều nhóm để quét */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 100; background: rgba(15,23,42,0.5);
+      display: none; place-items: center; padding: 16px;
+    }
+    .modal-bg.open { display: grid; }
+    .modal-box {
+      background: #fff; border-radius: 18px; padding: 20px; width: 420px; max-width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-list { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .modal-chk {
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 11px; cursor: pointer;
+      font-size: 13.5px; font-weight: 500;
+    }
+    .modal-chk input { width: 17px; height: 17px; }
+
     /* Thanh tab cố định dưới đáy cho điện thoại (ẩn trên máy tính) */
     .mobile-nav { display: none; }
     .mobile-back-btn { display: none; }
@@ -259,6 +314,7 @@
       .btn { min-height: 44px; font-size: 14px; }
       textarea.note-input, select.input, input.input { font-size: 16px; }
       .toast { left: 14px; right: 14px; bottom: 78px; text-align: center; }
+      .live-widget { left: 10px; right: 10px; bottom: 70px; width: auto; }
     }
   </style>
 </head>
@@ -273,7 +329,8 @@
         </div>
       </div>
       <div class="top-right">
-        <button class="btn btn-primary" onclick="scanNowWeb()">Quét lại ngay</button>
+        <button class="btn btn-primary" id="btn-pick-scan" onclick="openGroupPicker()">Chọn nhóm quét</button>
+        <button class="btn btn-fb" id="btn-toggle-auto" onclick="toggleAutoScanWeb()">Tự động 10p: Bật</button>
         <button class="btn btn-gray" onclick="clearBoardWeb()">Xóa bảng</button>
         <button class="btn btn-gray" onclick="setSecretKey()" id="btn-secret">Mã điều khiển</button>
         <div class="tabs">
@@ -440,6 +497,41 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- Modal chọn 1 hoặc nhiều nhóm để quét -->
+  <div class="modal-bg" id="group-picker-modal" onclick="if(event.target===this) closeGroupPicker()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:16px">Chọn nhóm Facebook để quét lại</strong>
+        <button class="btn btn-gray" style="padding:5px 10px;min-height:auto" onclick="closeGroupPicker()">✕</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted)">Chọn 1 hoặc nhiều nhóm (nếu đang quét nhóm khác thì nhóm mới sẽ tự xếp vào hàng chờ).</div>
+      <div class="modal-list" id="picker-list"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-gray" onclick="pickAllGroups()">Chọn tất cả</button>
+        <button class="btn btn-primary" onclick="submitPickedGroups()">Quét nhóm đã chọn</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Widget Hàng Chờ + Thông báo Scan + Đếm ngược góc dưới phải -->
+  <div class="live-widget" id="live-widget">
+    <div class="lw-head" onclick="document.getElementById('lw-body').classList.toggle('collapsed')">
+      <div class="lw-title">
+        <span class="lw-dot" id="lw-dot"></span>
+        <span id="lw-head-text">Trạng thái &amp; Hàng chờ (0)</span>
+      </div>
+      <span style="color:#94a3b8;font-size:11px">Thu gọn ▾</span>
+    </div>
+    <div class="lw-body" id="lw-body">
+      <div class="lw-step" id="lw-step">Sẵn sàng</div>
+      <div class="lw-timer">
+        <span>Đồng hồ tự quét:</span>
+        <span id="lw-countdown">--:--</span>
+      </div>
+      <div class="lw-queue" id="lw-queue"></div>
+    </div>
+  </div>
+
   <!-- Thanh điều hướng đáy cho điện thoại -->
   <nav class="mobile-nav">
     <button class="m-tab active" data-tab="board" onclick="switchTab('board', this)">Duyệt bài</button>
@@ -449,12 +541,89 @@
   </nav>
 
   <script>
-    let state = { summary: {}, posts: [], old_posts: [], ledger: [], history: [] };
+    let state = { summary: {}, live_status: {}, posts: [], old_posts: [], ledger: [], history: [] };
+    let localPendingQueue = [];
+
+    function openGroupPicker() {
+      const ls = state.live_status || {};
+      if (ls.auto_scanning) {
+        return toast('Đang thực hiện TỰ ĐỘNG QUÉT định kỳ — tạm khóa chọn quét tay!');
+      }
+      const groups = ls.groups && ls.groups.length
+        ? ls.groups
+        : [...new Set((state.posts || []).map(p => p.group_name).filter(Boolean))].map(n => ({ id: n, name: n }));
+      const list = document.getElementById('picker-list');
+      if (!groups.length) {
+        list.innerHTML = '<div style="color:var(--muted);padding:12px">Chưa nhận được danh sách nhóm từ phần mềm. Hãy bấm Quét tất cả!</div>';
+      } else {
+        const now = Date.now() / 1000;
+        list.innerHTML = groups.map(g => {
+          const rem = g.cooldown_until ? Math.ceil(g.cooldown_until - now) : 0;
+          if (rem > 0) {
+            const m = Math.floor(rem / 60), s = rem % 60;
+            return `<label class="modal-chk" style="opacity:0.55;cursor:not-allowed">
+              <input type="checkbox" disabled />
+              <span>${esc(g.name)} <em style="color:#d97706;font-size:12px">(Nghỉ thêm ${m}p ${String(s).padStart(2,'0')}s)</em></span>
+            </label>`;
+          }
+          return `<label class="modal-chk">
+            <input type="checkbox" value="${esc(g.id)}" data-name="${esc(g.name)}" />
+            <span>${esc(g.name)}</span>
+          </label>`;
+        }).join('');
+      }
+      document.getElementById('group-picker-modal').classList.add('open');
+    }
+
+    function closeGroupPicker() {
+      document.getElementById('group-picker-modal').classList.remove('open');
+    }
+
+    function pickAllGroups() {
+      document.querySelectorAll('#picker-list input[type="checkbox"]:not(:disabled)').forEach(c => c.checked = true);
+    }
+
+    async function submitPickedGroups() {
+      const checked = Array.from(document.querySelectorAll('#picker-list input[type="checkbox"]:checked'));
+      if (!checked.length) {
+        closeGroupPicker();
+        return scanNowWeb();
+      }
+      const gids = checked.map(c => c.value);
+      const names = checked.map(c => c.dataset.name || c.value);
+      closeGroupPicker();
+      try {
+        await postCommand({ type: 'scan_groups', group_ids: gids });
+        names.forEach(n => localPendingQueue.push({ kind: 'scan', label: `Quét: ${n}` }));
+        renderLiveWidget();
+        toast(`Đã xếp ${names.length} nhóm vào hàng chờ quét!`);
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    }
+
+    async function toggleAutoScanWeb() {
+      const ls = state.live_status || {};
+      const next = !ls.auto_enabled;
+      try {
+        await postCommand({ type: 'toggle_auto', auto_enabled: next });
+        state.live_status = { ...ls, auto_enabled: next };
+        renderLiveWidget();
+        toast(next ? 'Đã gửi lệnh BẬT tự động quét 10 phút!' : 'Đã gửi lệnh TẮT tự động quét!');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    }
 
     async function scanNowWeb() {
+      if ((state.live_status || {}).auto_scanning) {
+        return toast('Đang tự động quét — không thể bấm quét tay lúc này.');
+      }
       try {
         await postCommand({ type: 'scan_now' });
-        toast('Đã gửi lệnh QUÉT LẠI NGAY về phần mềm trên máy tính!');
+        localPendingQueue.push({ kind: 'scan', label: 'Quét tất cả nhóm' });
+        renderLiveWidget();
+        toast('Đã gửi lệnh QUÉT TẤT CẢ về phần mềm!');
       } catch (err) {
         toast('Lỗi: ' + err.message);
       }
@@ -464,14 +633,80 @@
       if (!confirm('Xóa sạch Bảng Duyệt Bài & mục Bài cũ trên Web và phần mềm? (Sổ Thu Phí & Lịch Sử vẫn giữ nguyên)')) return;
       try {
         await postCommand({ type: 'clear_board' });
+        localPendingQueue.push({ kind: 'clear', label: 'Xóa bảng duyệt' });
         state.posts = [];
         state.old_posts = [];
         state.summary = { total: 0, approve: 0, fee: 0, reject: 0 };
         selectedId = null;
         render();
+        renderLiveWidget();
         toast('Đã xóa sạch Bảng Duyệt Bài & Bài cũ!');
       } catch (err) {
         toast('Lỗi: ' + err.message);
+      }
+    }
+
+    function renderLiveWidget() {
+      const ls = state.live_status || {};
+      const btnPick = document.getElementById('btn-pick-scan');
+      const btnAuto = document.getElementById('btn-toggle-auto');
+      if (btnPick) {
+        btnPick.disabled = Boolean(ls.auto_scanning);
+        btnPick.textContent = ls.auto_scanning ? 'Đang tự động quét...' : 'Chọn nhóm quét';
+      }
+      if (btnAuto) {
+        const mins = ls.interval_minutes || 10;
+        btnAuto.textContent = `Tự động ${mins}p: ${ls.auto_enabled ? 'Bật' : 'Tắt'}`;
+      }
+
+      const dot = document.getElementById('lw-dot');
+      const stepEl = document.getElementById('lw-step');
+      const headEl = document.getElementById('lw-head-text');
+      const qEl = document.getElementById('lw-queue');
+      const serverQ = Array.isArray(ls.queue) ? ls.queue : [];
+      const mergedQ = [...serverQ, ...localPendingQueue];
+
+      if (dot) dot.className = 'lw-dot' + ((ls.scanning || mergedQ.length) ? ' busy' : '');
+      if (stepEl) stepEl.textContent = ls.current_step || 'Sẵn sàng';
+      if (headEl) headEl.textContent = `Trạng thái & Hàng chờ (${mergedQ.length})`;
+
+      if (qEl) {
+        if (!mergedQ.length) {
+          qEl.innerHTML = '<div style="color:#64748b;font-size:11.5px">Hàng chờ trống</div>';
+        } else {
+          const tagMap = {
+            scan: ['SCAN', 'qt-scan'],
+            approve: ['DUYỆT', 'qt-approve'],
+            decline: ['TỪ CHỐI', 'qt-decline'],
+            clear: ['XÓA', 'qt-clear'],
+          };
+          qEl.innerHTML = mergedQ.map(it => {
+            const [tl, tc] = tagMap[it.kind] || ['LỆNH', 'qt-clear'];
+            return `<div class="lw-qitem"><span class="lw-qtag ${tc}">${tl}</span><span>${esc(it.label)}</span></div>`;
+          }).join('');
+        }
+      }
+    }
+
+    function tickCountdown() {
+      const ls = state.live_status || {};
+      const cd = document.getElementById('lw-countdown');
+      if (!cd) return;
+      if (!ls.auto_enabled) {
+        cd.textContent = 'Đang tắt';
+        return;
+      }
+      if (ls.scanning) {
+        cd.textContent = 'Đang quét...';
+        return;
+      }
+      if (ls.next_run_at) {
+        const rem = Math.max(0, Math.round(ls.next_run_at - Date.now() / 1000));
+        const m = Math.floor(rem / 60);
+        const s = rem % 60;
+        cd.textContent = `${String(m).padStart(2, '0')}p ${String(s).padStart(2, '0')}s`;
+      } else {
+        cd.textContent = `${ls.interval_minutes || 10} phút`;
       }
     }
     let filter = 'all';
@@ -655,7 +890,9 @@
           type, post_id: p.id, group_url: p.group_url,
           queue: p.queue || 'Bài viết đang chờ', author: p.author, content: p.content,
         });
-        toast(`Đã gửi lệnh ${vn}! Phần mềm trên máy sẽ tự bấm trong vài giây.`);
+        localPendingQueue.push({ kind: type, label: `${type === 'approve' ? 'Duyệt' : 'Từ chối'}: ${p.author}` });
+        renderLiveWidget();
+        toast(`Đã xếp lệnh ${vn} vào hàng chờ!`);
       } catch (err) {
         toast('Lỗi: ' + err.message);
       }
@@ -855,14 +1092,18 @@
         let data = await res.json();
         while (typeof data === 'string') data = JSON.parse(data);
         state = data;
+        localPendingQueue = [];
         const t = state.updated_at ? new Date(state.updated_at).toLocaleString('vi-VN') : 'Chưa đồng bộ';
         document.getElementById('updated-at').textContent = `Cập nhật lần cuối: ${t}`;
         render();
+        renderLiveWidget();
+        tickCountdown();
       } catch {}
     }
 
     load();
-    setInterval(load, 12000);
+    setInterval(load, 8000);
+    setInterval(tickCountdown, 1000);
   </script>
 </body>
 </html>

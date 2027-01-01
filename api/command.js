@@ -1,0 +1,93 @@
+// Vercel Serverless API: hàng đợi lệnh từ Web (Phê duyệt / Từ chối / Lưu Ghi chú) gửi về phần mềm PyQt5.
+
+const CMD_KEY = 'groupmod:commands:v1';
+let memoryQueue = [];
+
+function redisCfg() {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  return url && token ? { url, token } : null;
+}
+
+async function loadQueue() {
+  const cfg = redisCfg();
+  if (!cfg) return memoryQueue;
+  const res = await fetch(`${cfg.url}/get/${encodeURIComponent(CMD_KEY)}`, {
+    headers: { Authorization: `Bearer ${cfg.token}` },
+  });
+  if (!res.ok) return [];
+  const data = await res.json();
+  if (!data || !data.result) return [];
+  let val = data.result;
+  while (typeof val === 'string') val = JSON.parse(val);
+  return Array.isArray(val) ? val : [];
+}
+
+async function saveQueue(list) {
+  memoryQueue = list;
+  const cfg = redisCfg();
+  if (!cfg) return false;
+  const res = await fetch(`${cfg.url}/set/${encodeURIComponent(CMD_KEY)}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      'Content-Type': 'text/plain; charset=utf-8',
+    },
+    body: JSON.stringify(list),
+  });
+  return res.ok;
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+
+  const secret = (process.env.SYNC_SECRET || '').trim();
+  const checkAuth = () => {
+    if (!secret) return true;
+    return (req.headers.authorization || '') === `Bearer ${secret}`;
+  };
+
+  // Phần mềm PyQt5 gọi GET /api/command?pop=1 để lấy và xóa lệnh chờ thực thi
+  if (req.method === 'GET') {
+    if (!checkAuth()) return res.status(401).json({ error: 'Unauthorized' });
+    try {
+      const list = await loadQueue();
+      if (req.query && req.query.pop === '1' && list.length > 0) {
+        await saveQueue([]);
+      }
+      return res.status(200).json({ ok: true, commands: list });
+    } catch (err) {
+      return res.status(500).json({ error: String(err) });
+    }
+  }
+
+  // Web gọi POST /api/command khi người dùng bấm Phê duyệt / Từ chối / Lưu Note
+  if (req.method === 'POST') {
+    if (!checkAuth()) return res.status(401).json({ error: 'Sai mã bảo mật (SYNC_SECRET)' });
+    try {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+      const list = await loadQueue();
+      list.push({
+        id: 'cmd_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+        created_at: Date.now(),
+        type: body.type, // 'approve' | 'decline' | 'note'
+        post_id: body.post_id || '',
+        group_url: body.group_url || '',
+        queue: body.queue || 'Bài viết đang chờ',
+        author: body.author || '',
+        content: body.content || '',
+        fee_status: body.fee_status || '',
+        note: body.note || '',
+      });
+      await saveQueue(list.slice(-30));
+      return res.status(200).json({ ok: true, queued: list.length });
+    } catch (err) {
+      return res.status(400).json({ error: String(err) });
+    }
+  }
+
+  return res.status(405).json({ error: 'Method not allowed' });
+}

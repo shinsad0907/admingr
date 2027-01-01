@@ -9,184 +9,182 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f0f2f5;
-      --surface: #ffffff;
-      --border: #e4e6eb;
-      --text: #050505;
-      --muted: #65676b;
-      --fb-blue: #1877f2;
-      --fb-blue-bg: #e7f3ff;
-      --green: #047857;
-      --green-bg: #ecfdf5;
-      --amber: #b45309;
-      --amber-bg: #fffbeb;
-      --red: #b91c1c;
-      --red-bg: #fef2f2;
+      --bg: #f0f2f5; --surface: #ffffff; --border: #e4e6eb;
+      --text: #050505; --muted: #65676b; --fb: #1877f2; --fb-bg: #e7f3ff;
+      --green: #059669; --green-bg: #ecfdf5;
+      --amber: #d97706; --amber-bg: #fffbeb;
+      --red: #dc2626; --red-bg: #fef2f2;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    /* Sticky Top Nav kiểu Facebook hiện đại */
+    body { font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
     .topbar {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(12px);
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      max-width: 1240px; margin: 0 auto; padding: 12px 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      max-width: 1360px; margin: 0 auto; padding: 11px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 11px; }
     .logo {
       width: 40px; height: 40px; border-radius: 12px;
       background: linear-gradient(135deg, #1877f2, #4f46e5);
       color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 19px;
-      box-shadow: 0 4px 12px rgba(24, 119, 242, 0.28);
     }
-    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand h1 { font-size: 17px; font-weight: 700; }
     .brand p { font-size: 12px; color: var(--muted); }
+    .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .tabs { display: inline-flex; background: #f0f2f5; padding: 4px; border-radius: 14px; gap: 4px; }
     .tab-btn {
       border: none; background: transparent; font-family: inherit;
-      font-size: 13.5px; font-weight: 600; color: var(--muted);
-      padding: 8px 18px; border-radius: 11px; cursor: pointer; transition: .18s;
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      padding: 8px 16px; border-radius: 10px; cursor: pointer; transition: .15s;
     }
-    .tab-btn.active { background: var(--surface); color: var(--fb-blue); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .tab-btn.active { background: var(--surface); color: var(--fb); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
 
-    .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 52px; }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 18px 20px 48px; }
 
-    /* Stats */
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
     .stat {
-      background: var(--surface); border-radius: 16px; padding: 16px 20px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-top: 3px solid var(--fb-blue);
+      background: var(--surface); border-radius: 16px; padding: 14px 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05); border-top: 3px solid var(--fb);
     }
     .stat.approve { border-top-color: var(--green); }
     .stat.fee { border-top-color: var(--amber); }
     .stat.reject { border-top-color: var(--red); }
-    .stat-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
-    .stat-num { font-size: 28px; font-weight: 700; margin-top: 4px; }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-num { font-size: 26px; font-weight: 700; margin-top: 2px; }
     .stat.approve .stat-num { color: var(--green); }
     .stat.fee .stat-num { color: var(--amber); }
     .stat.reject .stat-num { color: var(--red); }
 
-    /* Filters */
     .toolbar {
       display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-      margin-bottom: 18px; background: var(--surface); padding: 10px 14px;
-      border-radius: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      margin-bottom: 14px; background: var(--surface); padding: 10px 14px;
+      border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
     }
     .pill {
       border: 1px solid var(--border); background: #f8f9fb; border-radius: 999px;
-      padding: 7px 15px; font-family: inherit; font-size: 13px; font-weight: 600;
-      color: var(--muted); cursor: pointer; transition: .15s;
+      padding: 6px 14px; font-family: inherit; font-size: 12.5px; font-weight: 600;
+      color: var(--muted); cursor: pointer;
     }
-    .pill:hover { background: #e4e6eb; color: var(--text); }
-    .pill.active { background: var(--fb-blue); color: #fff; border-color: var(--fb-blue); }
+    .pill.active { background: var(--fb); color: #fff; border-color: var(--fb); }
     .input {
-      border: 1px solid var(--border); background: #f0f2f5; border-radius: 999px;
-      padding: 8px 14px; font-family: inherit; font-size: 13px; outline: none;
+      border: 1px solid var(--border); background: #f0f2f5; border-radius: 10px;
+      padding: 7px 12px; font-family: inherit; font-size: 13px; outline: none;
     }
-    .input:focus { background: #fff; border-color: var(--fb-blue); }
+    .input:focus { background: #fff; border-color: var(--fb); }
 
-    /* Facebook-style Feed Cards */
-    .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 16px; }
+    /* Feed thẻ bài Facebook (chế độ mặc định giống ảnh bạn thích, có đủ Duyệt/Từ chối/Note) */
+    .feed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(470px, 1fr)); gap: 16px; }
     .fb-card {
       background: var(--surface); border-radius: 16px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-      border: 1px solid rgba(0,0,0,0.04);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid var(--border);
       overflow: hidden; display: flex; flex-direction: column;
     }
-    .fb-head {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 14px 16px 10px;
+    .fb-card-body { padding: 16px 18px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .fb-card-footer {
+      margin-top: auto; border-top: 1px solid var(--border); background: #fafbfc;
+      padding: 12px 18px; display: flex; flex-direction: column; gap: 8px;
     }
-    .fb-author-wrap { display: flex; align-items: center; gap: 11px; min-width: 0; }
-    .fb-avatar {
-      width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
-      background: linear-gradient(135deg, #1877f2, #6366f1); color: #fff;
-      display: grid; place-items: center; font-weight: 700; font-size: 16px;
-      border: 1px solid var(--border);
-    }
-    .fb-author-info { min-width: 0; }
-    .fb-author-name {
-      font-weight: 700; font-size: 14.5px; color: var(--text);
-      text-decoration: none; display: block;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .fb-author-name:hover { text-decoration: underline; }
-    .fb-meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .card-action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .card-note-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .view-toggle { display: inline-flex; background: #e4e6eb; padding: 3px; border-radius: 10px; gap: 3px; }
+    .vt-btn { border: none; background: transparent; padding: 5px 11px; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .vt-btn.active { background: #fff; color: var(--fb); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 
-    .badge {
-      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; flex-shrink: 0;
+    /* Bảng TreeView + Khung Chi Tiết Facebook Card */
+    .table-box {
+      background: var(--surface); border-radius: 16px; overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border);
+      margin-bottom: 16px; max-height: 320px; overflow-y: auto;
     }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid #f0f2f5; font-size: 13px; vertical-align: middle; }
+    th { position: sticky; top: 0; background: #f8f9fb; color: var(--muted); font-weight: 700; font-size: 12px; z-index: 2; }
+    tbody tr { cursor: pointer; transition: background .12s; }
+    tbody tr:hover { background: #f5f9ff; }
+    tbody tr.selected { background: #e7f3ff; }
+
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; display: inline-block; }
     .b-approve { background: var(--green-bg); color: var(--green); }
     .b-fee { background: var(--amber-bg); color: var(--amber); }
     .b-reject { background: var(--red-bg); color: var(--red); }
 
-    .fb-body { padding: 4px 16px 12px; }
-    .fb-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    /* Detail Card kiểu Facebook 2 cột */
+    .detail-grid {
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px;
+      background: var(--surface); border-radius: 18px; padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 1px solid var(--border);
+    }
+    .fb-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .fb-author-wrap { display: flex; align-items: center; gap: 11px; }
+    .fb-avatar {
+      width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+      background: linear-gradient(135deg, #1877f2, #6366f1); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 17px; border: 1px solid var(--border);
+    }
+    .fb-name { font-weight: 700; font-size: 15.5px; color: var(--text); text-decoration: none; }
+    .fb-name:hover { text-decoration: underline; }
+    .fb-sub { font-size: 12.5px; color: var(--muted); }
+    .fb-title { font-size: 15.5px; font-weight: 700; margin-bottom: 8px; }
     .fb-text {
-      font-size: 14px; color: #1c1e21; white-space: pre-wrap;
-      line-height: 1.55; max-height: 185px; overflow-y: auto;
+      font-size: 14.5px; color: #1c1e21; white-space: pre-wrap; line-height: 1.6;
+      background: #f8f9fb; border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px 15px; max-height: 240px; overflow-y: auto; margin-bottom: 12px;
     }
-
-    /* Post Images Grid kiểu Facebook */
-    .fb-media {
-      display: grid; gap: 4px; padding: 0 16px 12px;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    }
+    .fb-media { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
     .fb-media img {
       width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px;
       border: 1px solid var(--border); cursor: pointer; background: #f0f2f5;
     }
 
-    /* AI Box + Fee Box + Note */
-    .fb-extras { padding: 0 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .right-col { display: flex; flex-direction: column; gap: 10px; }
+    .mod-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .link-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 13px; font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: .15s;
+    }
+    .btn-approve { background: var(--green); color: #fff; }
+    .btn-approve:hover { filter: brightness(0.92); }
+    .btn-reject { background: var(--red); color: #fff; }
+    .btn-reject:hover { filter: brightness(0.92); }
+    .btn-fb { background: var(--fb-bg); color: var(--fb); }
+    .btn-fb:hover { background: #d4e8ff; }
+    .btn-gray { background: #e4e6eb; color: #050505; }
+    .btn-gray:hover { background: #d8dadf; }
+    .btn-primary { background: var(--fb); color: #fff; }
+
     .ai-reason {
-      background: #f7f8fa; border-left: 3px solid var(--fb-blue);
-      border-radius: 0 10px 10px 0; padding: 9px 12px; font-size: 13px; color: #334155;
+      background: #f7f8fa; border-left: 3px solid var(--fb);
+      border-radius: 0 10px 10px 0; padding: 10px 12px; font-size: 13px; color: #334155;
     }
     .fee-box {
       background: var(--amber-bg); border: 1px solid #fde68a; border-radius: 12px;
       padding: 9px 12px; font-size: 12.5px; color: #92400e;
-      display: flex; justify-content: space-between; gap: 10px; align-items: center;
+      display: flex; justify-content: space-between; gap: 8px; align-items: center;
     }
-    .note-box {
-      background: var(--fb-blue-bg); border-radius: 10px;
-      padding: 8px 12px; font-size: 12.5px; color: #1d4ed8;
+    textarea.note-input {
+      width: 100%; border: 1px solid var(--border); background: #f8f9fb;
+      border-radius: 10px; padding: 9px 11px; font-family: inherit; font-size: 13px;
+      resize: vertical; min-height: 68px; outline: none;
     }
-
-    /* Footer Actions kiểu Facebook */
-    .fb-footer {
-      margin-top: auto; border-top: 1px solid var(--border);
-      padding: 10px 16px; display: flex; gap: 8px; flex-wrap: wrap; background: #fafbfc;
-    }
-    .btn {
-      border: none; border-radius: 10px; padding: 8px 13px; font-family: inherit;
-      font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 6px; transition: .15s;
-    }
-    .btn-fb { background: var(--fb-blue-bg); color: var(--fb-blue); }
-    .btn-fb:hover { background: #d4e8ff; }
-    .btn-gray { background: #e4e6eb; color: #050505; }
-    .btn-gray:hover { background: #d8dadf; }
+    textarea.note-input:focus { background: #fff; border-color: var(--fb); }
 
     .panel { display: none; }
     .panel.active { display: block; }
-
-    /* Table for Tab 2 */
-    .table-wrap { background: var(--surface); border-radius: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 13px 15px; text-align: left; border-bottom: 1px solid #f0f2f5; font-size: 13.5px; vertical-align: middle; }
-    th { background: #f8f9fb; color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
-    .empty { text-align: center; padding: 52px 20px; color: var(--muted); background: var(--surface); border-radius: 16px; border: 1px dashed #cbd5e1; }
-    @media (max-width: 780px) { .stats { grid-template-columns: repeat(2, 1fr); } .feed { grid-template-columns: 1fr; } }
+    .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; background: #0f172a; color: #fff;
+      padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 500;
+      opacity: 0; pointer-events: none; transition: .25s; z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+    @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } .detail-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -199,15 +197,18 @@
           <p id="updated-at">Đang tải dữ liệu...</p>
         </div>
       </div>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('board', this)">Bảng Duyệt Bài</button>
-        <button class="tab-btn" onclick="switchTab('ledger', this)">Sổ Thu Phí &amp; Ghi Chú</button>
+      <div class="top-right">
+        <button class="btn btn-gray" onclick="setSecretKey()" id="btn-secret">Mã điều khiển</button>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('board', this)">Bảng Duyệt Bài</button>
+          <button class="tab-btn" onclick="switchTab('ledger', this)">Sổ Thu Phí &amp; Ghi Chú</button>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- TAB 1 -->
+    <!-- TAB 1: BẢNG TREEVIEW + CHI TIẾT DUYỆT -->
     <section id="panel-board" class="panel active">
       <div class="stats">
         <div class="stat"><div class="stat-label">Tổng bài chờ</div><div class="stat-num" id="s-total">0</div></div>
@@ -222,15 +223,86 @@
         <button class="pill" onclick="setFilter('fee', this)">Cần thu phí</button>
         <button class="pill" onclick="setFilter('reject', this)">Nên từ chối</button>
         <select id="group-sel" class="input" onchange="render()"><option value="all">Tất cả nhóm</option></select>
-        <input id="search-box" class="input" style="flex:1;min-width:200px" placeholder="Tìm người đăng, tiêu đề, ghi chú..." oninput="render()" />
+        <input id="search-box" class="input" style="flex:1;min-width:190px" placeholder="Tìm người đăng, nội dung, ghi chú..." oninput="render()" />
+        <div class="view-toggle">
+          <button class="vt-btn active" onclick="setViewMode('cards', this)">Thẻ Facebook</button>
+          <button class="vt-btn" onclick="setViewMode('table', this)">Bảng TreeView</button>
+        </div>
       </div>
 
-      <div id="cards" class="feed"></div>
+      <!-- Chế độ 1: Thẻ Facebook đẹp có đủ Duyệt / Từ chối / Note trực tiếp -->
+      <div id="cards-view" class="feed-grid"></div>
+
+      <!-- Chế độ 2: Bảng TreeView + Khung Chi Tiết -->
+      <div id="table-view" style="display:none">
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Phân loại</th>
+              <th>Nhóm Facebook</th>
+              <th>Người đăng</th>
+              <th>Tóm tắt bài viết</th>
+              <th>Trạng thái</th>
+              <th>Ghi chú (Note)</th>
+            </tr>
+          </thead>
+          <tbody id="posts-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Khung Chi Tiết Facebook Card + Nút Duyệt / Từ chối -->
+      <div class="detail-grid" id="detail-panel">
+        <div>
+          <div class="fb-head">
+            <div class="fb-author-wrap">
+              <div id="det-avatar-slot"><div class="fb-avatar">G</div></div>
+              <div>
+                <a id="det-author" class="fb-name" target="_blank">Chọn 1 bài trong bảng ở trên</a>
+                <div id="det-sub" class="fb-sub">Nhóm • Mục chờ duyệt</div>
+              </div>
+            </div>
+            <span id="det-badge" class="badge b-approve" style="display:none"></span>
+          </div>
+          <div id="det-title" class="fb-title"></div>
+          <div id="det-content" class="fb-text">Bấm vào một dòng trong bảng phía trên để xem đầy đủ nội dung, hình ảnh bài đăng và thao tác Phê duyệt / Từ chối.</div>
+          <div id="det-media" class="fb-media"></div>
+        </div>
+
+        <div class="right-col">
+          <div class="mod-actions">
+            <button class="btn btn-approve" onclick="sendModCommand('approve')">✓ Phê duyệt bài này</button>
+            <button class="btn btn-reject" onclick="sendModCommand('decline')">✕ Từ chối bài này</button>
+          </div>
+          <div class="link-actions">
+            <a id="btn-fb-author" class="btn btn-fb" target="_blank">Mở FB Người đăng</a>
+            <button class="btn btn-gray" onclick="copyField('author_url')">Copy Link FB</button>
+            <a id="btn-fb-post" class="btn btn-fb" target="_blank">Mở Bài / Nhóm</a>
+            <button class="btn btn-gray" onclick="copyField('post_url')">Copy Link Bài</button>
+          </div>
+          <div id="det-reason" class="ai-reason">Lý do AI phân loại sẽ hiển thị tại đây.</div>
+          <div id="det-fee-box" class="fee-box" style="display:none">
+            <span id="det-fee-text"></span>
+            <button class="btn btn-gray" onclick="copyField('suggested_reply')">Copy</button>
+          </div>
+          <select id="det-status" class="input">
+            <option>Chưa xử lý</option>
+            <option>Chưa liên hệ</option>
+            <option>Đã inbox báo phí</option>
+            <option>Đã thu phí &amp; duyệt</option>
+            <option>Đã duyệt</option>
+            <option>Đã từ chối</option>
+          </select>
+          <textarea id="det-note" class="note-input" placeholder="Ghi chú cho bài này (vd: Đã báo phí 30k/60k)..."></textarea>
+          <button class="btn btn-primary" onclick="sendNoteCommand()">Lưu Ghi Chú &amp; Trạng Thái</button>
+        </div>
+      </div>
+      </div>
     </section>
 
-    <!-- TAB 2 -->
+    <!-- TAB 2: SỔ THU PHÍ & GHI CHÚ -->
     <section id="panel-ledger" class="panel">
-      <div class="table-wrap">
+      <div class="table-box" style="max-height:none">
         <table>
           <thead>
             <tr>
@@ -248,16 +320,61 @@
     </section>
   </main>
 
+  <div class="toast" id="toast"></div>
+
   <script>
     let state = { summary: {}, posts: [], ledger: [] };
     let filter = 'all';
+    let selectedId = null;
+    let viewMode = 'cards';
+
+    function setViewMode(mode, btn) {
+      viewMode = mode;
+      document.querySelectorAll('.vt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('cards-view').style.display = mode === 'cards' ? 'grid' : 'none';
+      document.getElementById('table-view').style.display = mode === 'table' ? 'block' : 'none';
+    }
+
+    async function cardModCommand(postId, type) {
+      selectedId = postId;
+      await sendModCommand(type);
+    }
+
+    async function cardSaveNote(postId) {
+      const p = (state.posts || []).find(x => x.id === postId);
+      if (!p) return;
+      const stEl = document.getElementById('cst_' + postId);
+      const ntEl = document.getElementById('cnt_' + postId);
+      const fee_status = stEl ? stEl.value : (p.fee_status || '');
+      const note = ntEl ? ntEl.value.trim() : '';
+      try {
+        await postCommand({ type: 'note', post_id: p.id, fee_status, note });
+        p.fee_status = fee_status; p.note = note;
+        render();
+        toast('Đã lưu Ghi chú & Trạng thái về phần mềm!');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    }
 
     const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    const badgeInfo = {
-      approve: ['Nên duyệt', 'b-approve'],
-      fee: ['Cần thu phí', 'b-fee'],
-      reject: ['Nên từ chối', 'b-reject'],
-    };
+    const badgeInfo = { approve: ['Nên duyệt', 'b-approve'], fee: ['Cần thu phí', 'b-fee'], reject: ['Nên từ chối', 'b-reject'] };
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function getSecret() { return localStorage.getItem('gm_sync_secret') || ''; }
+    function setSecretKey() {
+      const val = prompt('Nhập mã bảo mật SYNC_SECRET (để dùng nút Phê duyệt / Từ chối / Lưu Note từ web):', getSecret());
+      if (val !== null) {
+        localStorage.setItem('gm_sync_secret', val.trim());
+        toast('Đã lưu mã điều khiển!');
+      }
+    }
 
     function switchTab(id, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -273,16 +390,123 @@
       render();
     }
 
-    async function copyTxt(t) {
-      try { await navigator.clipboard.writeText(t); alert('Đã copy mẫu tin nhắn!'); } catch {}
+    function getSelectedPost() {
+      return (state.posts || []).find(p => p.id === selectedId) || null;
     }
 
-    function renderAvatar(p) {
-      if (p.author_avatar) {
-        return `<img class="fb-avatar" src="${esc(p.author_avatar)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=fb-avatar>${esc((p.author||'U')[0].toUpperCase())}</div>'" />`;
-      }
+    async function copyField(field) {
+      const p = getSelectedPost();
+      if (!p) return toast('Hãy chọn 1 bài trước.');
+      const val = p[field] || (field === 'post_url' ? p.group_url : '');
+      if (!val) return toast('Bài này chưa có dữ liệu này.');
+      try { await navigator.clipboard.writeText(val); toast('Đã copy!'); } catch {}
+    }
+
+    function selectPost(id) {
+      selectedId = id;
+      renderTableSelection();
+      const p = getSelectedPost();
+      if (!p) return;
+
+      const avSlot = document.getElementById('det-avatar-slot');
+      const avSrc = p.avatar_b64 ? `data:image/jpeg;base64,${p.avatar_b64}` : (p.author_avatar || '');
       const ch = (p.author || 'U').trim().charAt(0).toUpperCase();
-      return `<div class="fb-avatar">${esc(ch)}</div>`;
+      avSlot.innerHTML = avSrc
+        ? `<img class="fb-avatar" src="${esc(avSrc)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=fb-avatar>${esc(ch)}</div>'" />`
+        : `<div class="fb-avatar">${esc(ch)}</div>`;
+
+      const aEl = document.getElementById('det-author');
+      aEl.textContent = p.author || 'Thành viên nhóm';
+      aEl.href = p.author_url || '#';
+      document.getElementById('det-sub').textContent = `${p.group_name || ''} • ${p.queue || 'Bài viết đang chờ'}`;
+
+      const [bl, bc] = badgeInfo[p.decision] || badgeInfo.approve;
+      const bEl = document.getElementById('det-badge');
+      bEl.textContent = `${bl} • ${p.confidence || 80}%`;
+      bEl.className = `badge ${bc}`;
+      bEl.style.display = 'inline-block';
+
+      document.getElementById('det-title').textContent = p.summary || '';
+      document.getElementById('det-content').textContent = p.content || '';
+      document.getElementById('det-reason').innerHTML = `<strong>Lý do AI:</strong> ${esc(p.reason)}`;
+
+      // Hiển thị hình ảnh bài đăng (ưu tiên ảnh nén base64 đồng bộ từ phần mềm, fallback URL)
+      const media = document.getElementById('det-media');
+      const b64List = (p.images_b64 || []).map(b => `data:image/jpeg;base64,${b}`);
+      const imgList = b64List.length ? b64List : (p.image_urls || []);
+      media.innerHTML = imgList.map(src =>
+        `<img src="${esc(src)}" referrerpolicy="no-referrer" onclick="window.open(this.src,'_blank')" alt="Ảnh bài đăng" />`
+      ).join('');
+
+      document.getElementById('btn-fb-author').href = p.author_url || p.group_url || '#';
+      document.getElementById('btn-fb-post').href = p.post_url || p.group_url || '#';
+
+      const feeBox = document.getElementById('det-fee-box');
+      if (p.decision === 'fee' && p.suggested_reply) {
+        feeBox.style.display = 'flex';
+        document.getElementById('det-fee-text').innerHTML = `<strong>Mẫu báo phí:</strong> ${esc(p.suggested_reply)}`;
+      } else {
+        feeBox.style.display = 'none';
+      }
+
+      document.getElementById('det-status').value = p.fee_status || (p.decision === 'fee' ? 'Chưa liên hệ' : 'Chưa xử lý');
+      document.getElementById('det-note').value = p.note || '';
+    }
+
+    function renderTableSelection() {
+      document.querySelectorAll('#posts-tbody tr').forEach(tr => {
+        tr.classList.toggle('selected', tr.dataset.id === selectedId);
+      });
+    }
+
+    async function postCommand(payload) {
+      let secret = getSecret();
+      if (!secret) {
+        secret = prompt('Nhập mã bảo mật SYNC_SECRET để gửi lệnh về phần mềm trên máy tính:') || '';
+        if (secret) localStorage.setItem('gm_sync_secret', secret.trim());
+      }
+      const res = await fetch('/api/command', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(secret ? { Authorization: `Bearer ${secret.trim()}` } : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function sendModCommand(type) {
+      const p = getSelectedPost();
+      if (!p) return toast('Hãy chọn 1 bài trong bảng trước.');
+      const vn = type === 'approve' ? 'PHÊ DUYỆT' : 'TỪ CHỐI';
+      if (!confirm(`Gửi lệnh ${vn} bài của "${p.author}" về phần mềm trên máy tính?`)) return;
+      try {
+        await postCommand({
+          type, post_id: p.id, group_url: p.group_url,
+          queue: p.queue || 'Bài viết đang chờ', author: p.author, content: p.content,
+        });
+        toast(`Đã gửi lệnh ${vn}! Phần mềm trên máy sẽ tự bấm trong vài giây.`);
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    }
+
+    async function sendNoteCommand() {
+      const p = getSelectedPost();
+      if (!p) return toast('Hãy chọn 1 bài trong bảng trước.');
+      const fee_status = document.getElementById('det-status').value;
+      const note = document.getElementById('det-note').value.trim();
+      try {
+        await postCommand({ type: 'note', post_id: p.id, fee_status, note });
+        p.fee_status = fee_status; p.note = note;
+        render();
+        toast('Đã gửi cập nhật Ghi chú & Trạng thái về phần mềm!');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
     }
 
     function render() {
@@ -306,65 +530,91 @@
         return true;
       });
 
-      const cards = document.getElementById('cards');
+      const cardsView = document.getElementById('cards-view');
+      const statusOpts = ['Chưa xử lý','Chưa liên hệ','Đã inbox báo phí','Đã thu phí & duyệt','Đã duyệt','Đã từ chối'];
       if (!filtered.length) {
-        cards.innerHTML = '<div class="empty">Chưa có bài viết nào trong mục này.</div>';
+        cardsView.innerHTML = '<div class="empty" style="grid-column:1/-1;background:#fff;border-radius:16px">Chưa có bài viết nào trong mục này.</div>';
       } else {
-        cards.innerHTML = filtered.map(p => {
+        cardsView.innerHTML = filtered.map(p => {
           const [bl, bc] = badgeInfo[p.decision] || badgeInfo.approve;
-          const imgs = (p.image_urls || []).slice(0, 4);
-          const mediaHtml = imgs.length
-            ? `<div class="fb-media">${imgs.map(u => `<img src="${esc(u)}" referrerpolicy="no-referrer" onclick="window.open('${esc(u)}','_blank')" alt="Ảnh bài đăng" />`).join('')}</div>`
+          const avSrc = p.avatar_b64 ? `data:image/jpeg;base64,${p.avatar_b64}` : (p.author_avatar || '');
+          const ch = (p.author || 'U').trim().charAt(0).toUpperCase();
+          const avHtml = avSrc
+            ? `<img class="fb-avatar" src="${esc(avSrc)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=fb-avatar>${esc(ch)}</div>'" />`
+            : `<div class="fb-avatar">${esc(ch)}</div>`;
+          const b64List = (p.images_b64 || []).map(b => `data:image/jpeg;base64,${b}`);
+          const imgList = b64List.length ? b64List : (p.image_urls || []);
+          const mediaHtml = imgList.length
+            ? `<div class="fb-media">${imgList.map(src => `<img src="${esc(src)}" referrerpolicy="no-referrer" onclick="window.open(this.src,'_blank')" alt="Ảnh bài đăng" />`).join('')}</div>`
             : '';
           const feeHtml = p.decision === 'fee' && p.suggested_reply
-            ? `<div class="fee-box"><span><strong>Mẫu báo phí:</strong> ${esc(p.suggested_reply)}</span><button class="btn btn-gray" onclick="copyTxt(${JSON.stringify(p.suggested_reply)})">Copy</button></div>`
+            ? `<div class="fee-box"><span><strong>Mẫu báo phí:</strong> ${esc(p.suggested_reply)}</span><button class="btn btn-gray" onclick="navigator.clipboard.writeText(${JSON.stringify(p.suggested_reply)});toast('Đã copy mẫu!')">Copy</button></div>`
             : '';
-          const noteHtml = p.note ? `<div class="note-box"><strong>Ghi chú:</strong> ${esc(p.note)} (${esc(p.fee_status || '')})</div>` : '';
-          const authorLink = p.author_url ? `href="${esc(p.author_url)}" target="_blank"` : '';
-
+          const curSt = p.fee_status || (p.decision === 'fee' ? 'Chưa liên hệ' : 'Chưa xử lý');
+          const optsHtml = statusOpts.map(o => `<option ${o === curSt ? 'selected' : ''}>${esc(o)}</option>`).join('');
           return `
             <article class="fb-card">
-              <div class="fb-head">
-                <div class="fb-author-wrap">
-                  ${renderAvatar(p)}
-                  <div class="fb-author-info">
-                    <a class="fb-author-name" ${authorLink}>${esc(p.author)}</a>
-                    <div class="fb-meta">
-                      <span>${esc(p.group_name)}</span> • <span>${esc(p.queue || 'Bài viết đang chờ')}</span>
-                      ${p.fee_status ? `• <strong>${esc(p.fee_status)}</strong>` : ''}
+              <div class="fb-card-body">
+                <div class="fb-head" style="margin-bottom:0">
+                  <div class="fb-author-wrap">
+                    ${avHtml}
+                    <div>
+                      <a class="fb-name" href="${esc(p.author_url || '#')}" target="_blank">${esc(p.author)}</a>
+                      <div class="fb-sub">${esc(p.group_name)} • ${esc(p.queue || 'Bài viết đang chờ')}</div>
                     </div>
                   </div>
+                  <span class="badge ${bc}">${bl} • ${p.confidence || 80}%</span>
                 </div>
-                <span class="badge ${bc}">${bl} • ${p.confidence || 80}%</span>
-              </div>
-
-              <div class="fb-body">
-                <div class="fb-title">${esc(p.summary)}</div>
-                <div class="fb-text">${esc(p.content)}</div>
-              </div>
-
-              ${mediaHtml}
-
-              <div class="fb-extras">
+                <div class="fb-title" style="margin-bottom:0">${esc(p.summary)}</div>
+                <div class="fb-text" style="margin-bottom:0">${esc(p.content)}</div>
+                ${mediaHtml}
                 <div class="ai-reason"><strong>Lý do AI:</strong> ${esc(p.reason)}</div>
                 ${feeHtml}
-                ${noteHtml}
               </div>
-
-              <div class="fb-footer">
-                ${p.author_url ? `<a class="btn btn-fb" href="${esc(p.author_url)}" target="_blank">Mở FB Người đăng</a>` : ''}
-                <a class="btn btn-gray" href="${esc(p.post_url || p.group_url)}" target="_blank">Mở Bài / Nhóm</a>
+              <div class="fb-card-footer">
+                <div class="card-action-row">
+                  <button class="btn btn-approve" style="flex:1" onclick="cardModCommand('${esc(p.id)}','approve')">✓ Phê duyệt</button>
+                  <button class="btn btn-reject" style="flex:1" onclick="cardModCommand('${esc(p.id)}','decline')">✕ Từ chối</button>
+                  ${p.author_url ? `<a class="btn btn-fb" href="${esc(p.author_url)}" target="_blank">Mở FB</a>` : ''}
+                  <a class="btn btn-gray" href="${esc(p.post_url || p.group_url)}" target="_blank">Mở Bài</a>
+                </div>
+                <div class="card-note-row">
+                  <select id="cst_${esc(p.id)}" class="input" style="max-width:165px">${optsHtml}</select>
+                  <input id="cnt_${esc(p.id)}" class="input" style="flex:1;min-width:140px" value="${esc(p.note || '')}" placeholder="Ghi chú (Note)..." />
+                  <button class="btn btn-primary" onclick="cardSaveNote('${esc(p.id)}')">Lưu Note</button>
+                </div>
               </div>
             </article>`;
         }).join('');
       }
 
-      const ledger = state.ledger || [];
-      const tbody = document.getElementById('ledger-body');
-      if (!ledger.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#65676b;padding:32px">Chưa có bài thu phí hoặc ghi chú nào.</td></tr>';
+      const tbody = document.getElementById('posts-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">Chưa có bài viết nào trong mục này.</td></tr>';
       } else {
-        tbody.innerHTML = ledger.map(p => {
+        tbody.innerHTML = filtered.map(p => {
+          const [bl, bc] = badgeInfo[p.decision] || badgeInfo.approve;
+          const qTag = (p.queue || '').toLowerCase().includes('spam') ? ' [Spam]' : '';
+          return `<tr data-id="${esc(p.id)}" class="${p.id === selectedId ? 'selected' : ''}" onclick="selectPost('${esc(p.id)}')">
+            <td><span class="badge ${bc}">${bl} (${p.confidence || 80}%)</span></td>
+            <td>${esc(p.group_name)}${qTag}</td>
+            <td><strong>${esc(p.author)}</strong></td>
+            <td>${esc(p.summary)}</td>
+            <td>${esc(p.fee_status || 'Chưa xử lý')}</td>
+            <td>${esc(p.note || '')}</td>
+          </tr>`;
+        }).join('');
+        if (!selectedId || !filtered.some(p => p.id === selectedId)) {
+          selectPost(filtered[0].id);
+        }
+      }
+
+      const ledger = state.ledger || [];
+      const lbody = document.getElementById('ledger-body');
+      if (!ledger.length) {
+        lbody.innerHTML = '<tr><td colspan="6" class="empty">Chưa có bài thu phí hoặc ghi chú nào.</td></tr>';
+      } else {
+        lbody.innerHTML = ledger.map(p => {
           const [bl, bc] = badgeInfo[p.decision] || badgeInfo.fee;
           return `<tr>
             <td><span class="badge ${bc}">${bl}</span></td>
@@ -395,7 +645,7 @@
     }
 
     load();
-    setInterval(load, 15000);
+    setInterval(load, 12000);
   </script>
 </body>
 </html>
